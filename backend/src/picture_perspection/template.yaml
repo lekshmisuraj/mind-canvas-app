@@ -1,0 +1,83 @@
+# template.yaml
+# AWS SAM template for serverless deployment
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Psychology Evaluation API - Serverless deployment
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: python3.10
+    Environment:
+      Variables:
+        KNOWLEDGE_PATH: /opt/psychology_knowledge.pkl
+  Api:
+    Cors:
+      AllowMethods: "'POST, OPTIONS'"
+      AllowHeaders: "'Content-Type'"
+      AllowOrigin: "'*'"
+
+Parameters:
+  OpenAIApiKey:
+    Type: String
+    Description: OpenAI API Key for psychological evaluations
+    NoEcho: true
+
+Resources:
+  # Lambda Layer for Psychology Knowledge
+  PsychologyKnowledgeLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: psychology-knowledge
+      Description: Pre-processed psychology knowledge base
+      ContentUri: psychology_knowledge_layer.zip
+      CompatibleRuntimes:
+        - python3.10
+      RetentionPolicy: Retain
+
+  # Main Lambda Function
+  PsychEvalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: psych-eval-api
+      CodeUri: lambda_function.zip
+      Handler: lambda_handler.lambda_handler
+      Description: Psychological evaluation API using CrewAI and pre-loaded knowledge
+      Environment:
+        Variables:
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+      Layers:
+        - !Ref PsychologyKnowledgeLayer
+      Events:
+        EvaluateStory:
+          Type: Api
+          Properties:
+            Path: /evaluate
+            Method: post
+        OptionsRequest:
+          Type: Api
+          Properties:
+            Path: /evaluate
+            Method: options
+
+
+Outputs:
+  PsychEvalApi:
+    Description: "API Gateway endpoint URL for Psych Eval function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/evaluate"
+    Export:
+      Name: PsychEvalApiEndpoint
+
+  PsychEvalFunction:
+    Description: "Psych Eval Lambda Function ARN"
+    Value: !GetAtt PsychEvalFunction.Arn
+    Export:
+      Name: PsychEvalFunctionArn
+
+  PsychologyKnowledgeLayer:
+    Description: "Psychology Knowledge Layer ARN"
+    Value: !Ref PsychologyKnowledgeLayer
+    Export:
+      Name: PsychologyKnowledgeLayerArn

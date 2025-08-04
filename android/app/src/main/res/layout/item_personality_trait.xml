@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+        <variable
+            name="trait"
+            type="String" />
+        <variable
+            name="traitLevel"
+            type="String" />
+        <variable
+            name="traitScore"
+            type="Double" />
+        <variable
+            name="traitColor"
+            type="Integer" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="@dimen/spacing_small">
+
+        <TextView
+            android:id="@+id/textTraitName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@{trait}"
+            android:textAppearance="@style/TextAppearance.MindCanvas.Body1"
+            app:layout_constraintEnd_toStartOf="@id/textTraitLevel"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Openness" />
+
+        <TextView
+            android:id="@+id/textTraitLevel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_small"
+            android:text="@{traitLevel.toUpperCase()}"
+            android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+            android:textColor="@color/text_secondary"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="HIGH" />
+
+        <ProgressBar
+            android:id="@+id/progressTrait"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/personality_bar_height"
+            android:layout_marginTop="@dimen/spacing_tiny"
+            android:max="100"
+            android:progress="@{(int)(traitScore * 100)}"
+            app:progressTintColor="@{traitColor}"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/textTraitName"
+            tools:progress="75" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

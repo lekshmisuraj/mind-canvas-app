@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+        <variable
+            name="viewModel"
+            type="com.pictureperception.app.presentation.ui.evaluation.EvaluationResultViewModel" />
+    </data>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background"
+        android:fillViewport="true"
+        tools:context=".presentation.ui.evaluation.EvaluationResultFragment">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_medium">
+
+            <!-- Emotional Tone Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEmotionalTone"
+                style="@style/Widget.MindCanvas.CardView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_medium">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_small"
+                        android:text="@string/emotional_tone"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Headline6" />
+
+                    <TextView
+                        android:id="@+id/textEmotionalTone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_small"
+                        android:text="@{viewModel.evaluation.emotionalTone}"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Headline4"
+                        android:textColor="@color/primary"
+                        tools:text="Contemplative" />
+
+                    <ProgressBar
+                        android:id="@+id/progressEmotionalIntensity"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:layout_marginBottom="@dimen/spacing_tiny"
+                        android:max="100"
+                        android:progress="@{(int)(viewModel.evaluation.emotionalIntensity * 100)}"
+                        android:progressTint="@color/primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{@string/emotional_intensity(viewModel.evaluation.emotionalIntensity * 100)}"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+                        tools:text="Intensity: 75%" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Personality Profile Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPersonalityProfile"
+                style="@style/Widget.MindCanvas.CardView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_medium">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_medium"
+                        android:text="@string/personality_profile"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Headline6" />
+
+                    <!-- Personality Traits -->
+                    <LinearLayout
+                        android:id="@+id/layoutPersonalityTraits"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- Openness -->
+                        <include
+                            layout="@layout/item_personality_trait"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/spacing_small"
+                            bind:trait="@{@string/openness}"
+                            bind:traitColor="@{@color/openness_color}"
+                            bind:traitLevel="@{viewModel.evaluation.personalityIndicators.openness.level}"
+                            bind:traitScore="@{viewModel.evaluation.personalityIndicators.openness.score}" />
+
+                        <!-- Conscientiousness -->
+                        <include
+                            layout="@layout/item_personality_trait"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/spacing_small"
+                            bind:trait="@{@string/conscientiousness}"
+                            bind:traitColor="@{@color/conscientiousness_color}"
+                            bind:traitLevel="@{viewModel.evaluation.personalityIndicators.conscientiousness.level}"
+                            bind:traitScore="@{viewModel.evaluation.personalityIndicators.conscientiousness.score}" />
+
+                        <!-- Extraversion -->
+                        <include
+                            layout="@layout/item_personality_trait"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/spacing_small"
+                            bind:trait="@{@string/extraversion}"
+                            bind:traitColor="@{@color/extraversion_color}"
+                            bind:traitLevel="@{viewModel.evaluation.personalityIndicators.extraversion.level}"
+                            bind:traitScore="@{viewModel.evaluation.personalityIndicators.extraversion.score}" />
+
+                        <!-- Agreeableness -->
+                        <include
+                            layout="@layout/item_personality_trait"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/spacing_small"
+                            bind:trait="@{@string/agreeableness}"
+                            bind:traitColor="@{@color/agreeableness_color}"
+                            bind:traitLevel="@{viewModel.evaluation.personalityIndicators.agreeableness.level}"
+                            bind:traitScore="@{viewModel.evaluation.personalityIndicators.agreeableness.score}" />
+
+                        <!-- Neuroticism -->
+                        <include
+                            layout="@layout/item_personality_trait"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            bind:trait="@{@string/neuroticism}"
+                            bind:traitColor="@{@color/neuroticism_color}"
+                            bind:traitLevel="@{viewModel.evaluation.personalityIndicators.neuroticism.level}"
+                            bind:traitScore="@{viewModel.evaluation.personalityIndicators.neuroticism.score}" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Key Themes Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardKeyThemes"
+                style="@style/Widget.MindCanvas.CardView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_medium">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_small"
+                        android:text="@string/key_themes"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Headline6" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupThemes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Analysis Summary Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAnalysis"
+                style="@style/Widget.MindCanvas.CardView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_large">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_small"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/analysis_summary"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Headline6" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@{@string/confidence_score(viewModel.evaluation.confidenceScore * 100)}"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+                            android:textColor="@color/success"
+                            tools:text="Confidence: 87%" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/textAnalysis"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@{viewModel.evaluation.briefAnalysis}"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Body1"
+                        tools:text="This analysis suggests a person who is introspective and thoughtful, with a tendency toward deeper emotional processing. The storytelling approach indicates strong creative and empathetic qualities." />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Action Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonShare"
+                    style="@style/Widget.MindCanvas.Button.TextButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_small"
+                    android:layout_weight="1"
+                    android:drawableStart="@drawable/ic_share"
+                    android:drawablePadding="@dimen/spacing_small"
+                    android:text="@string/share" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonNewEvaluation"
+                    style="@style/Widget.MindCanvas.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_small"
+                    android:layout_weight="1"
+                    android:text="@string/new_evaluation" />
+
+            </LinearLayout>
+
+            <!-- What's Next Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonWhatsNext"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                android:drawableStart="@drawable/ic_sparkles"
+                android:drawablePadding="@dimen/spacing_small"
+                android:text="@string/see_whats_next"
+                android:textColor="@color/accent" />
+
+            <!-- Loading State -->
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="@dimen/progress_bar_size"
+                android:layout_height="@dimen/progress_bar_size"
+                android:layout_gravity="center"
+                android:layout_marginTop="@dimen/spacing_xxlarge"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+</layout>

@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+        <import type="android.view.View"/>
+        <variable
+            name="viewModel"
+            type="com.pictureperception.app.presentation.ui.story.StoryInputViewModel" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background"
+        android:orientation="vertical"
+        tools:context=".presentation.ui.story.StoryInputFragment">
+
+        <!-- Custom Toolbar (optional - MainActivity handles this) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/primary"
+            android:elevation="4dp"
+            android:orientation="horizontal"
+            android:padding="@dimen/spacing_medium"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/imageViewBack"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginEnd="@dimen/spacing_medium"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/white" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1"
+                android:text="@string/story_input_title"
+                android:textAppearance="@style/TextAppearance.MindCanvas.Headline6"
+                android:textColor="@color/white" />
+
+        </LinearLayout>
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/spacing_medium">
+
+            <!-- Picture Preview -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPicture"
+                style="@style/Widget.MindCanvas.CardView"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/picture_preview_height"
+                android:layout_marginBottom="@dimen/spacing_large"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/imageViewPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@{viewModel.picture.title}"
+                        android:scaleType="centerCrop"
+                        android:alpha="@{viewModel.isPictureBlurred ? 0.3f : 1.0f}"
+                        app:imageUrl="@{viewModel.picture.imageUrl}"
+                        tools:src="@drawable/ic_image_placeholder" />
+
+                    <!-- Blur Overlay -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/blur_overlay"
+                        android:visibility="@{viewModel.isPictureBlurred ? View.VISIBLE : View.GONE}" />
+
+                    <!-- Timer Display -->
+                    <TextView
+                        android:id="@+id/textViewTimer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="@{String.valueOf(viewModel.pictureViewTimeRemaining)}"
+                        android:textAppearance="@style/TextAppearance.MindCanvas.Headline1"
+                        android:textColor="@color/primary"
+                        android:textSize="48sp"
+                        android:visibility="@{viewModel.pictureViewTimeRemaining > 0 ? View.VISIBLE : View.GONE}"
+                        android:elevation="4dp"
+                        tools:text="10" />
+
+                </FrameLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Story Prompt -->
+            <TextView
+                android:id="@+id/textPrompt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="@dimen/spacing_large"
+                android:gravity="center"
+                android:text="@string/story_prompt"
+                android:textAppearance="@style/TextAppearance.MindCanvas.Headline6"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cardPicture" />
+
+            <!-- Input Method Toggle -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleGroupInputMethod"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="@dimen/spacing_large"
+                android:visibility="@{viewModel.hasRecording ? View.GONE : View.VISIBLE}"
+                android:enabled="@{viewModel.canInteract}"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/textPrompt"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonVoiceInput"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:drawableStart="@drawable/ic_mic"
+                    android:drawablePadding="@dimen/spacing_small"
+                    android:text="@string/record_story"
+                    app:isSelected="@{viewModel.isVoiceMode}"
+                    app:selectedStyle="@{true}" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonTextInput"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_edit"
+                    android:drawablePadding="@dimen/spacing_small"
+                    android:text="@string/type_story"
+                    app:isSelected="@{!viewModel.isVoiceMode}"
+                    app:selectedStyle="@{true}" />
+
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Voice Recording Section -->
+            <LinearLayout
+                android:id="@+id/layoutVoiceRecording"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="@{viewModel.isVoiceMode ? View.VISIBLE : View.GONE}"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/toggleGroupInputMethod">
+
+                <!-- Record Button -->
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/fabRecord"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="@dimen/spacing_medium"
+                    android:contentDescription="@{viewModel.isRecording ? @string/tap_to_stop : @string/tap_to_record}"
+                    android:src="@{viewModel.isRecording ? @drawable/ic_stop : @drawable/ic_mic}"
+                    android:visibility="@{viewModel.hasRecording ? View.GONE : View.VISIBLE}"
+                    android:enabled="@{viewModel.canInteract}"
+                    app:backgroundTint="@{viewModel.isRecording ? @color/error : @color/primary}"
+                    app:fabSize="auto"
+                    android:tint="@color/white" />
+
+                <!-- Recording Time -->
+                <TextView
+                    android:id="@+id/textRecordingTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_medium"
+                    android:text="@{viewModel.recordingTimeFormatted}"
+                    android:textAppearance="@style/TextAppearance.MindCanvas.Headline4"
+                    android:textColor="@{viewModel.isRecording ? @color/error : @color/text_secondary}"
+                    android:visibility="@{viewModel.isRecording || viewModel.hasRecording ? View.VISIBLE : View.GONE}"
+                    tools:text="01:23" />
+
+                <!-- Recording Status -->
+                <TextView
+                    android:id="@+id/textRecordingStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_large"
+                    android:text="@{viewModel.hasRecording ? @string/recording_complete : (viewModel.isRecording ? @string/recording : @string/tap_to_record)}"
+                    android:textAppearance="@style/TextAppearance.MindCanvas.Body1"
+                    android:textColor="@color/text_secondary"
+                    tools:text="Tap to start recording" />
+
+                <!-- Recording Tips -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardRecordingTips"
+                    style="@style/Widget.MindCanvas.CardView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:visibility="@{(viewModel.isRecording || viewModel.hasRecording) ? View.GONE : View.VISIBLE}"
+                    app:cardBackgroundColor="@color/primary_light"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/spacing_small"
+                            android:text="@string/recording_tips"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Headline6"
+                            android:textColor="@color/primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="2dp"
+                            android:text="@string/tip_1"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="2dp"
+                            android:text="@string/tip_2"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="2dp"
+                            android:text="@string/tip_3"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tip_4"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Real-time Transcription Display -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTranscription"
+                    style="@style/Widget.MindCanvas.CardView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:visibility="@{viewModel.isVoiceMode &amp;&amp; viewModel.showTranscriptionCard ? View.VISIBLE : View.GONE}"
+                    app:cardBackgroundColor="@color/surface"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_medium">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/spacing_small"
+                            android:text="@string/transcription_title"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+                            android:textColor="@color/text_secondary" />
+
+                        <EditText
+                            android:id="@+id/textTranscription"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@={viewModel.realTimeTranscription}"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body1"
+                            android:textColor="@color/text_primary"
+                            android:minHeight="50dp"
+                            android:background="@android:color/transparent"
+                            android:inputType="textMultiLine"
+                            android:enabled="@{!viewModel.isRecording &amp;&amp; !viewModel.isTranscribing}"
+                            android:hint="@string/transcription_hint"
+                            tools:text="This is what I see in the picture..." />
+
+                        <!-- Transcription Status Indicators -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <ProgressBar
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="@dimen/spacing_small"
+                                android:visibility="@{viewModel.isTranscribing ? View.VISIBLE : View.GONE}"
+                                style="?android:attr/progressBarStyleSmall" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@{viewModel.isTranscribing ? @string/transcribing_with_ai : (viewModel.isRecording ? @string/listening : @string/transcription_complete)}"
+                                android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+                                android:textColor="@{viewModel.isTranscribing ? @color/primary : @color/text_secondary}"
+                                tools:text="Listening..." />
+
+                        </LinearLayout>
+
+                        <!-- Transcription Error -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="@{viewModel.transcriptionError}"
+                            android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+                            android:textColor="@color/error"
+                            android:visibility="@{viewModel.transcriptionError != null ? View.VISIBLE : View.GONE}"
+                            tools:text="Transcription error" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Submit Button for Voice Mode -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonSubmitVoice"
+                    style="@style/Widget.MindCanvas.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xlarge"
+                    android:enabled="@{viewModel.canSubmit}"
+                    android:text="@string/analyze_story"
+                    android:visibility="@{(viewModel.isVoiceMode &amp;&amp; viewModel.hasRecording) ? View.VISIBLE : View.GONE}" />
+
+            </LinearLayout>
+
+            <!-- Text Input Section -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/textInputLayoutStory"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:hint="@string/story_hint"
+                android:visibility="@{viewModel.isVoiceMode ? View.GONE : View.VISIBLE}"
+                android:enabled="@{viewModel.canInteract}"
+                app:hintEnabled="true"
+                app:hintAnimationEnabled="true"
+                app:expandedHintEnabled="false"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/toggleGroupInputMethod">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTextStory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minHeight="@dimen/story_input_min_height"
+                    android:text="@={viewModel.storyText}" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Word Count Display -->
+            <TextView
+                android:id="@+id/textWordCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
+                app:wordCount="@{viewModel.wordCount}"
+                android:textAppearance="@style/TextAppearance.MindCanvas.Body2"
+                android:textColor="@{viewModel.wordCountWarning ? @color/warning : @color/text_secondary}"
+                android:visibility="@{viewModel.isVoiceMode ? View.GONE : View.VISIBLE}"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/textInputLayoutStory"
+                tools:text="150 / 200 words" />
+
+            <!-- Submit Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonSubmit"
+                style="@style/Widget.MindCanvas.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xlarge"
+                android:enabled="@{viewModel.canSubmit}"
+                android:text="@string/analyze_story"
+                android:visibility="@{(!viewModel.isVoiceMode &amp;&amp; viewModel.canSubmit) ? View.VISIBLE : View.GONE}"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/textWordCount" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+    </LinearLayout>
+</layout>

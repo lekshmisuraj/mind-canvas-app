@@ -1,0 +1,28 @@
+# Lambda deployment requirements - minimal dependencies only
+# Keep this list minimal to reduce Lambda cold start time and package size
+
+# Core LangChain dependencies
+langchain-core==0.3.71
+langchain-openai==0.2.14
+
+# OpenAI client
+openai==1.75.0
+
+# Essential HTTP and async libraries (usually included with langchain-openai)
+httpx==0.28.1
+anyio==4.9.0
+distro==1.9.0
+sniffio==1.3.1
+typing-extensions==4.14.1
+
+# JSON handling and validation
+pydantic==2.11.7
+pydantic-core==2.33.2
+
+# Exclude these heavy dependencies that aren't needed in Lambda:
+# crewai - too heavy, we're using simplified agents
+# langgraph - not needed in Lambda version
+# langchain-community - only needed for PDF processing (done offline)
+# pypdf - only for preprocessing
+# faiss-cpu - vector store not needed
+# tiktoken - already included with openai package
