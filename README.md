@@ -48,6 +48,7 @@ Users record stories about carefully selected pictures, and the app provides psy
 - Emotional tone detection
 - Cognitive pattern identification
 - Zero data storage (privacy-focused)
+- API key authentication (secure access)
 
 ## API Endpoint
 
@@ -100,9 +101,9 @@ cd mind-canvas-app/backend
 # Install dependencies
 pip install -r src/picture_perspection/requirements.txt
 
-# Deploy to AWS
+# Deploy secured API to AWS
 cd src/picture_perspection
-sam deploy --guided
+./secure_api.sh
 ```
 
 ### Android Setup
@@ -114,6 +115,7 @@ cd ../../android
 
 # Configure API endpoint in local.properties:
 echo "api.base.url=\"https://your-api-gateway-url/\"" >> local.properties
+echo "api.key=\"your-api-key-from-deployment\"" >> local.properties
 ```
 
 ### Development Workflow
@@ -143,9 +145,10 @@ python3 test_api.py
 ## 📁 Key Files
 
 - **Backend API**: `backend/src/picture_perspection/lambda_handler_openai.py`
+- **Security Deployment**: `backend/src/picture_perspection/secure_api.sh`
 - **Android App**: `android/app/src/main/java/com/pictureperception/app/`
 - **Documentation**: `ANDROID_IMPLEMENTATION_GUIDE.md`, `PRODUCTION_GUIDE.md`
-- **Deployment**: `backend/src/picture_perspection/template.yaml`
+- **Secured Template**: `backend/src/picture_perspection/template_secured_simple.yaml`
 
 ## 📄 License
 
