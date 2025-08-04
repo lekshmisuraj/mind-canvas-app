@@ -1,0 +1,117 @@
+# template_secured.yaml
+# AWS SAM template with API key security
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Psychology Evaluation API - Secured with API key
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: python3.10
+    Environment:
+      Variables:
+        KNOWLEDGE_PATH: /opt/psychology_knowledge.pkl
+  Api:
+    Cors:
+      AllowMethods: "'POST, OPTIONS'"
+      AllowHeaders: "'Content-Type, X-Api-Key'"
+      AllowOrigin: "'*'"
+    Auth:
+      ApiKeyRequired: true
+      UsagePlans:
+        CreateUsagePlan: PER_API
+        UsagePlanConfig:
+          Throttle:
+            BurstLimit: 20
+            RateLimit: 10
+          Quota:
+            Limit: 1000
+            Period: DAY
+
+Parameters:
+  OpenAIApiKey:
+    Type: String
+    Description: OpenAI API Key for psychological evaluations
+    NoEcho: true
+
+Resources:
+  # API Gateway
+  PsychEvalApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      Auth:
+        ApiKeyRequired: true
+        UsagePlans:
+          - CreateUsagePlan: PER_API
+            ApiKeySource: HEADER
+            Throttle:
+              BurstLimit: 20
+              RateLimit: 10
+            Quota:
+              Limit: 1000
+              Period: DAY
+            Description: Basic usage plan for MindCanvas API
+
+  # Lambda Layer for Psychology Knowledge
+  PsychologyKnowledgeLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: psychology-knowledge
+      Description: Pre-processed psychology knowledge base
+      ContentUri: psychology_knowledge_layer.zip
+      CompatibleRuntimes:
+        - python3.10
+      RetentionPolicy: Retain
+
+  # Main Lambda Function
+  PsychEvalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: psych-eval-api-secured
+      CodeUri: lambda_function.zip
+      Handler: lambda_handler_openai.lambda_handler
+      Description: Secured psychological evaluation API
+      Environment:
+        Variables:
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+      Layers:
+        - !Ref PsychologyKnowledgeLayer
+      Events:
+        EvaluateStory:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PsychEvalApi
+            Path: /evaluate
+            Method: post
+            Auth:
+              ApiKeyRequired: true
+        OptionsRequest:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PsychEvalApi
+            Path: /evaluate
+            Method: options
+            Auth:
+              ApiKeyRequired: false
+
+Outputs:
+  PsychEvalApiEndpoint:
+    Description: "API Gateway endpoint URL for Psych Eval function"
+    Value: !Sub "https://${PsychEvalApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/evaluate"
+    Export:
+      Name: SecuredPsychEvalApiEndpoint
+
+  PsychEvalApiId:
+    Description: "API Gateway ID"
+    Value: !Ref PsychEvalApi
+    Export:
+      Name: SecuredPsychEvalApiId
+
+  PsychEvalFunctionArn:
+    Description: "Psych Eval Lambda Function ARN"
+    Value: !GetAtt PsychEvalFunction.Arn
+    Export:
+      Name: SecuredPsychEvalFunctionArn

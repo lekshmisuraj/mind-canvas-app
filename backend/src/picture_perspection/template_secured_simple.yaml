@@ -1,0 +1,100 @@
+# template_secured_simple.yaml
+# AWS SAM template with API key security (simplified)
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Psychology Evaluation API - Secured with API key
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: python3.10
+    Environment:
+      Variables:
+        KNOWLEDGE_PATH: /opt/psychology_knowledge.pkl
+  Api:
+    Cors:
+      AllowMethods: "'POST, OPTIONS'"
+      AllowHeaders: "'Content-Type, X-Api-Key'"
+      AllowOrigin: "'*'"
+
+Parameters:
+  OpenAIApiKey:
+    Type: String
+    Description: OpenAI API Key for psychological evaluations
+    NoEcho: true
+
+Resources:
+  # Main Lambda Function
+  PsychEvalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: psych-eval-api-secured
+      CodeUri: lambda_openai.zip
+      Handler: lambda_handler_openai.lambda_handler
+      Description: Secured psychological evaluation API
+      Environment:
+        Variables:
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+      Events:
+        EvaluateStory:
+          Type: Api
+          Properties:
+            Path: /evaluate
+            Method: post
+            Auth:
+              ApiKeyRequired: true
+        OptionsRequest:
+          Type: Api
+          Properties:
+            Path: /evaluate
+            Method: options
+
+  # API Key
+  ApiKey:
+    Type: AWS::ApiGateway::ApiKey
+    DependsOn: 
+      - ServerlessRestApiProdStage
+    Properties:
+      Name: MindCanvasApiKey
+      Description: API Key for MindCanvas mobile app
+      Enabled: true
+      StageKeys:
+        - RestApiId: !Ref ServerlessRestApi
+          StageName: Prod
+
+  # Usage Plan
+  UsagePlan:
+    Type: AWS::ApiGateway::UsagePlan
+    DependsOn:
+      - ServerlessRestApiProdStage
+    Properties:
+      UsagePlanName: MindCanvasUsagePlan
+      Description: Usage plan for MindCanvas API
+      ApiStages:
+        - ApiId: !Ref ServerlessRestApi
+          Stage: Prod
+      Throttle:
+        BurstLimit: 20
+        RateLimit: 10
+      Quota:
+        Limit: 1000
+        Period: DAY
+
+  # Link API Key to Usage Plan
+  UsagePlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref ApiKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref UsagePlan
+
+Outputs:
+  ApiEndpoint:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/evaluate"
+  
+  ApiKeyId:
+    Description: "API Key ID"
+    Value: !Ref ApiKey
