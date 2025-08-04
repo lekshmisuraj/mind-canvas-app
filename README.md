@@ -2,7 +2,7 @@
 
 A full-stack application that analyzes users' stories about pictures to provide psychological personality evaluations using AI.
 
-> **Live API**: https://q0hhp8oncb.execute-api.us-east-1.amazonaws.com/Prod/evaluate
+> **Status**: Production-ready with live API deployment
 
 ## 📱 Project Structure
 
@@ -52,7 +52,7 @@ Users record stories about carefully selected pictures, and the app provides psy
 ## API Endpoint
 
 ```
-POST https://[your-api-id].execute-api.[region].amazonaws.com/Prod/evaluate
+POST https://[api-gateway-url]/evaluate
 ```
 
 ### Request Format
@@ -113,7 +113,7 @@ cd ../../android
 # Open in Android Studio
 
 # Configure API endpoint in local.properties:
-echo "api.base.url=\"https://your-api-id.execute-api.region.amazonaws.com/Prod/\"" >> local.properties
+echo "api.base.url=\"https://your-api-gateway-url/\"" >> local.properties
 ```
 
 ### Development Workflow
