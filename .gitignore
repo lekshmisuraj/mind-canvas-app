@@ -126,6 +126,7 @@ lint/tmp/
 
 # IDE
 .vscode/
+.claude/
 *.swp
 *.swo
 
